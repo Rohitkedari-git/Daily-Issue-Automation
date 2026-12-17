@@ -1,0 +1,49 @@
+
+name: Daily Issue Creator and Auto Closer
+
+on:
+  schedule:
+    - cron: '0 12 * * *' # 5:30 PM IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  create-and-close-issue:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create issue and close after 2 minutes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          DATE=$(TZ=Asia/Kolkata date +'%Y-%m-%d')
+
+          ISSUE_URL=$(gh issue create \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Daily Activity - $DATE" \
+            --body "## Daily Activity
+
+          Hello! This is my daily automated activity.
+
+          - Date: $DATE
+          - Created by: Rohit Kedari
+          - Repository: Daily-Issue-Automation
+
+          This issue will automatically close after 2 minutes.")
+
+          echo "Created issue: $ISSUE_URL"
+
+          sleep 120
+
+          gh issue close "$ISSUE_URL" \
+            --reason completed \
+            --repo "$GITHUB_REPOSITORY"
+
+          echo "Issue closed successfully!"
