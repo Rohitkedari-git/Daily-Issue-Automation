@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 jobs:
   create-and-close-issue:
@@ -20,7 +19,7 @@ jobs:
 
       - name: Create issue and close after 2 minutes
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.MY_GITHUB_TOKEN }}
         shell: bash
         run: |
           DATE=$(TZ=Asia/Kolkata date +'%Y-%m-%d')
@@ -28,18 +27,16 @@ jobs:
           ISSUE_URL=$(gh issue create \
             --repo "$GITHUB_REPOSITORY" \
             --title "Daily Activity - $DATE" \
-            --body "## Daily Activity
+            --body "Hello! This is my daily automated activity.
 
-          Hello! This is my daily automated activity.
-
-          - Date: $DATE
-          - Created by: Rohit Kedari
-          - Repository: Daily-Issue-Automation
+          Date: $DATE
+          Created by: Rohit Kedari
+          Repository: Daily-Issue-Automation
 
           This issue will automatically close after 2 minutes.")
 
           echo "Created issue: $ISSUE_URL"
-
+          echo "Waiting 2 minutes..."
           sleep 120
 
           gh issue close "$ISSUE_URL" \
